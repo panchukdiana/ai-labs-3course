@@ -1,0 +1,116 @@
+{% extends "recognition/base.html" %}
+
+{% block title %}Завдання 3 — навчальна вибірка{% endblock %}
+
+{% block content %}
+    <h1 class="h4 mb-4">Завдання 3, крок 1. Навчальна вибірка та кластеризація</h1>
+
+    <div class="row g-4">
+        <!-- Ліва колонка: форма -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Навчальна вибірка (3 класи)</h5>
+                    <p class="text-muted small">
+                        Для кожного класу обери одразу кілька файлів (Ctrl/Cmd + клік у діалозі).
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">{{ form.grid_rows.label }}</label>
+                                {{ form.grid_rows }}
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">{{ form.grid_cols.label }}</label>
+                                {{ form.grid_cols }}
+                            </div>
+                        </div>
+
+                        <hr>
+                        <div class="mb-2">
+                            <label class="form-label">{{ form.class1_name.label }}</label>
+                            {{ form.class1_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.class1_images.label }}</label>
+                            {{ form.class1_images }}
+                        </div>
+
+                        <hr>
+                        <div class="mb-2">
+                            <label class="form-label">{{ form.class2_name.label }}</label>
+                            {{ form.class2_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.class2_images.label }}</label>
+                            {{ form.class2_images }}
+                        </div>
+
+                        <hr>
+                        <div class="mb-2">
+                            <label class="form-label">{{ form.class3_name.label }}</label>
+                            {{ form.class3_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.class3_images.label }}</label>
+                            {{ form.class3_images }}
+                        </div>
+
+                        <hr>
+                        <div class="mb-3">
+                            <label class="form-label d-block">{{ form.cluster_method.label }}</label>
+                            {% for radio in form.cluster_method %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <button type="submit" class="btn btn-accent w-100">Провести кластеризацію</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Права колонка: результат -->
+        <div class="col-lg-7">
+            {% if saved %}
+                <div class="alert alert-success">
+                    Кластери побудовано методом «{{ method_label }}». Можна переходити до
+                    <a href="{% url 'recognition:classify_training' %}" class="alert-link">класифікації</a>.
+                </div>
+
+                {% for row in stats_rows %}
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                {{ row.name }}
+                                <span class="badge bg-secondary">{{ row.sample_count }} зразків</span>
+                            </h6>
+                            <table class="table table-sm mb-0">
+                                {% for label, values in row.params %}
+                                    <tr>
+                                        <th style="width: 30%;">{{ label }}</th>
+                                        <td class="vector-cell">{{ values }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </table>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="card shadow-sm">
+                    <div class="card-body text-muted text-center py-5">
+                        Завантаж навчальну вибірку зліва — тут з'являться параметри кластерів.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

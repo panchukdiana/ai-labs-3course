@@ -1,0 +1,111 @@
+{% extends "recognition/base.html" %}
+
+{% block title %}Завдання 3 — класифікація{% endblock %}
+
+{% block content %}
+    <h1 class="h4 mb-4">Завдання 3, крок 2. Класифікація за навченими кластерами</h1>
+
+    {% if not clusters_ready %}
+        <div class="alert alert-warning">
+            Спочатку потрібно ввести навчальну вибірку на
+            <a href="{% url 'recognition:setup_training' %}" class="alert-link">попередньому кроці</a>.
+        </div>
+    {% else %}
+        <div class="row g-4">
+            <!-- Ліва колонка: форма -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Невідомий образ</h5>
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label">{{ form.image.label }}</label>
+                                {{ form.image }}
+                            </div>
+                            <button type="submit" class="btn btn-accent w-100">Класифікувати</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права колонка: результат -->
+            <div class="col-lg-7">
+                {% if best_class %}
+                    <div class="alert alert-success">
+                        <strong>Результат класифікації:</strong> {{ best_class }}
+                    </div>
+
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-4">
+                                    <img class="result-image" src="data:image/png;base64,{{ image_base64 }}" alt="Невідомий образ">
+                                </div>
+                                <div class="col-8">
+                                    <table class="table table-sm mb-0">
+                                        <tr>
+                                            <th style="width: 35%;">Абсолютний</th>
+                                            <td class="vector-cell">{{ vector }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Нормований</th>
+                                            <td class="vector-cell">{{ normalized }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                {% if method == "center" %}
+                                    Відстань до центру кожного кластера
+                                {% else %}
+                                    "Відстань" до ортогональної області кожного класу
+                                {% endif %}
+                            </h6>
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Клас</th>
+                                        <th>Відстань</th>
+                                        {% if method == "region" %}<th>Належить області?</th>{% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in result_rows %}
+                                        <tr class="{% if row.name == best_class %}table-success{% endif %}">
+                                            <td>
+                                                {{ row.name }}
+                                                {% if row.name == best_class %}<span class="badge bg-success ms-1">найближчий</span>{% endif %}
+                                            </td>
+                                            <td>{{ row.distance }}</td>
+                                            {% if method == "region" %}
+                                                <td>
+                                                    {% if row.belongs %}
+                                                        <span class="badge bg-success">Так</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">Ні</span>
+                                                    {% endif %}
+                                                </td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="card shadow-sm">
+                        <div class="card-body text-muted text-center py-5">
+                            Завантаж зображення зліва, щоб побачити результат класифікації.
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

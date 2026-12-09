@@ -1,0 +1,103 @@
+{% extends "recognition/base.html" %}
+
+{% block title %}Завдання 2 — класифікація{% endblock %}
+
+{% block content %}
+    <h1 class="h4 mb-4">Завдання 2, крок 2. Класифікація за еталоном</h1>
+
+    {% if not references_ready %}
+        <div class="alert alert-warning">
+            Спочатку потрібно ввести еталони на
+            <a href="{% url 'recognition:setup_references' %}" class="alert-link">попередньому кроці</a>.
+        </div>
+    {% else %}
+        <div class="row g-4">
+            <!-- Ліва колонка: форма -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Невідомий образ</h5>
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label class="form-label">{{ form.image.label }}</label>
+                                {{ form.image }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">{{ form.metric.label }}</label>
+                                {{ form.metric }}
+                            </div>
+
+                            <button type="submit" class="btn btn-accent w-100">Класифікувати</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права колонка: результат -->
+            <div class="col-lg-7">
+                {% if best_class %}
+                    <div class="alert alert-success d-flex justify-content-between align-items-center">
+                        <span><strong>Результат класифікації:</strong> {{ best_class }}</span>
+                        <span class="badge bg-dark">{{ metric_label }}</span>
+                    </div>
+
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-4">
+                                    <img class="result-image" src="data:image/png;base64,{{ image_base64 }}" alt="Невідомий образ">
+                                </div>
+                                <div class="col-8">
+                                    <table class="table table-sm mb-0">
+                                        <tr>
+                                            <th style="width: 35%;">Абсолютний</th>
+                                            <td class="vector-cell">{{ vector }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Нормований</th>
+                                            <td class="vector-cell">{{ normalized }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h6 class="card-title">Міри відповідності до кожного еталону</h6>
+                            <table class="table table-sm mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Клас</th>
+                                        <th>Відстань</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for name, distance in distances.items %}
+                                        <tr class="{% if name == best_class %}table-success{% endif %}">
+                                            <td>
+                                                {{ name }}
+                                                {% if name == best_class %}<span class="badge bg-success ms-1">найближчий</span>{% endif %}
+                                            </td>
+                                            <td>{{ distance }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="card shadow-sm">
+                        <div class="card-body text-muted text-center py-5">
+                            Завантаж зображення зліва, щоб побачити результат класифікації.
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

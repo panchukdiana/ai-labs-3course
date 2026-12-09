@@ -1,0 +1,75 @@
+{% extends "recognition/base.html" %}
+
+{% block title %}Завдання 1 — вектор ознак{% endblock %}
+
+{% block content %}
+    <h1 class="h4 mb-4">Завдання 1. Побудова вектора ознак</h1>
+
+    <div class="row g-4">
+        <!-- Ліва колонка: форма -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Параметри</h5>
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">{{ form.image.label }}</label>
+                            {{ form.image }}
+                            {% for error in form.image.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label for="{{ form.grid_rows.id_for_label }}" class="form-label">{{ form.grid_rows.label }}</label>
+                                {{ form.grid_rows }}
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label for="{{ form.grid_cols.id_for_label }}" class="form-label">{{ form.grid_cols.label }}</label>
+                                {{ form.grid_cols }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-accent w-100">Побудувати вектор</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Права колонка: результат -->
+        <div class="col-lg-7">
+            {% if vector %}
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            Результат
+                            <span class="badge bg-secondary">{{ grid_rows }} × {{ grid_cols }} = {{ vector|length }} координат</span>
+                        </h5>
+
+                        <img class="result-image mb-3" src="data:image/png;base64,{{ image_base64 }}" alt="Завантажене зображення">
+
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 30%;">Абсолютний вектор</th>
+                                    <td class="vector-cell">{{ vector }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Нормований вектор</th>
+                                    <td class="vector-cell">{{ normalized }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card shadow-sm">
+                    <div class="card-body text-muted text-center py-5">
+                        Завантаж зображення зліва, щоб побачити вектор ознак.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

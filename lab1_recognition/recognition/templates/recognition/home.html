@@ -1,0 +1,81 @@
+{% extends "recognition/base.html" %}
+
+{% block title %}Головна — система розпізнавання{% endblock %}
+
+{% block content %}
+    <div class="mb-4">
+        <h1 class="h3">Лабораторна робота №1</h1>
+        <p class="text-muted">
+            Адаптивна система розпізнавання образів із побудовою кластерів методом
+            статистичної обробки навчальних послідовностей.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 card-hover">
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-secondary align-self-start mb-2">Завдання 1</span>
+                    <h5 class="card-title">Вектор ознак</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        Побудова абсолютного та нормованого вектора ознак для одного зображення.
+                    </p>
+                    <a href="{% url 'recognition:feature_vector' %}" class="btn btn-accent">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 card-hover">
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-secondary align-self-start mb-2">Завдання 2 · крок 1</span>
+                    <h5 class="card-title">Еталонні образи</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        Введення еталонних зображень для 3-4 класів.
+                    </p>
+                    <a href="{% url 'recognition:setup_references' %}" class="btn btn-accent">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 card-hover">
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-secondary align-self-start mb-2">Завдання 2 · крок 2</span>
+                    <h5 class="card-title">Класифікація за еталоном</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        Класифікація невідомого образу методом порівняння з еталоном.
+                    </p>
+                    <a href="{% url 'recognition:classify_reference' %}" class="btn btn-accent">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 card-hover">
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-secondary align-self-start mb-2">Завдання 3 · крок 1</span>
+                    <h5 class="card-title">Навчальна вибірка</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        Введення навчальної вибірки та побудова кластерів (геометричні центри
+                        або ортогональні області).
+                    </p>
+                    <a href="{% url 'recognition:setup_training' %}" class="btn btn-accent">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 card-hover">
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-secondary align-self-start mb-2">Завдання 3 · крок 2</span>
+                    <h5 class="card-title">Класифікація за кластерами</h5>
+                    <p class="card-text text-muted flex-grow-1">
+                        Класифікація невідомого образу за навченими кластерами.
+                    </p>
+                    <a href="{% url 'recognition:classify_training' %}" class="btn btn-accent">Перейти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

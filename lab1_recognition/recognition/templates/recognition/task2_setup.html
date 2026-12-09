@@ -1,0 +1,123 @@
+{% extends "recognition/base.html" %}
+
+{% block title %}Завдання 2 — еталони{% endblock %}
+
+{% block content %}
+    <h1 class="h4 mb-4">Завдання 2, крок 1. Еталонні образи</h1>
+
+    <div class="row g-4">
+        <!-- Ліва колонка: форма -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Еталони класів</h5>
+                    <p class="text-muted small">Класи 1-3 обов'язкові, клас 4 — за бажанням.</p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-7 mb-3">
+                                <label class="form-label">{{ form.grid_rows.label }}</label>
+                                {{ form.grid_rows }}
+                            </div>
+                            <div class="col-5 mb-3">
+                                <label class="form-label">{{ form.grid_cols.label }}</label>
+                                {{ form.grid_cols }}
+                            </div>
+                        </div>
+
+                        <!-- Клас 1 -->
+                        <div class="mb-2">
+                            <label class="form-label">{{ form.class1_name.label }}</label>
+                            {{ form.class1_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.class1_image.label }}</label>
+                            {{ form.class1_image }}
+                        </div>
+
+                        <hr>
+
+                        <!-- Клас 2 -->
+                        <div class="mb-2">
+                            <label class="form-label">{{ form.class2_name.label }}</label>
+                            {{ form.class2_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.class2_image.label }}</label>
+                            {{ form.class2_image }}
+                        </div>
+
+                        <hr>
+
+                        <!-- Клас 3 -->
+                        <div class="mb-2">
+                            <label class="form-label">{{ form.class3_name.label }}</label>
+                            {{ form.class3_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.class3_image.label }}</label>
+                            {{ form.class3_image }}
+                        </div>
+
+                        <hr>
+
+                        <!-- Клас 4 (необов'язковий) -->
+                        <div class="mb-2">
+                            <label class="form-label">{{ form.class4_name.label }}</label>
+                            {{ form.class4_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.class4_image.label }}</label>
+                            {{ form.class4_image }}
+                        </div>
+
+                        <button type="submit" class="btn btn-accent w-100 mt-2">Зберегти еталони</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Права колонка: результат -->
+        <div class="col-lg-7">
+            {% if saved %}
+                <div class="alert alert-success">
+                    Еталони збережено. Можна переходити до
+                    <a href="{% url 'recognition:classify_reference' %}" class="alert-link">класифікації</a>.
+                </div>
+
+                {% for row in preview_rows %}
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ row.name }}</h6>
+                            <div class="row align-items-center">
+                                <div class="col-4">
+                                    <img class="result-image" src="data:image/png;base64,{{ row.image_base64 }}" alt="{{ row.name }}">
+                                </div>
+                                <div class="col-8">
+                                    <table class="table table-sm mb-0">
+                                        <tr>
+                                            <th style="width: 35%;">Абсолютний</th>
+                                            <td class="vector-cell">{{ row.vector }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Нормований</th>
+                                            <td class="vector-cell">{{ row.normalized }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="card shadow-sm">
+                    <div class="card-body text-muted text-center py-5">
+                        Заповни та збережи еталони зліва — тут з'являться їхні вектори ознак.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
